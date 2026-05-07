@@ -1,0 +1,11 @@
+{
+  "name": "@crm/domain",
+  "private": true,
+  "version": "0.1.0",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "scripts": {
+    "build": "node -e \"console.log('build placeholder for @crm/domain')\"",
+    "test": "node -e \"console.log('no tests for @crm/domain yet')\""
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "name": "ai-crm-tob-revenue-workflow",
+  "private": true,
+  "version": "0.1.0",
+  "packageManager": "pnpm@10.33.3",
+  "scripts": {
+    "dev": "node scripts/dev-all.mjs",
+    "dev:all": "node scripts/dev-all.mjs",
+    "dev:api": "corepack pnpm --filter @crm/api dev",
+    "dev:web": "corepack pnpm --filter @crm/web dev",
+    "test": "corepack pnpm test:unit && corepack pnpm test:int && corepack pnpm test:e2e:smoke",
+    "test:unit": "corepack pnpm --filter @crm/api test:unit && corepack pnpm --filter @crm/web test:unit",
+    "test:unit:coverage": "corepack pnpm --filter @crm/api test:unit:coverage && corepack pnpm --filter @crm/web test:unit:coverage",
+    "test:int": "corepack pnpm --filter @crm/api test:int && corepack pnpm --filter @crm/web test:int",
+    "test:int:coverage": "corepack pnpm --filter @crm/api test:int:coverage && corepack pnpm --filter @crm/web test:int:coverage",
+    "test:e2e:smoke": "corepack pnpm --filter @crm/web test:e2e:smoke",
+    "lint": "corepack pnpm --filter @crm/api lint && corepack pnpm --filter @crm/web lint",
+    "build": "corepack pnpm -r build",
+    "db:migrate": "node scripts/run-db-command.mjs migrate",
+    "db:seed": "node scripts/run-db-command.mjs seed"
+  },
+  "devDependencies": {
+    "@vitest/coverage-v8": "^3.2.4"
+  }
+}

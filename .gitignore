@@ -1,0 +1,29 @@
+node_modules/
+dist/
+coverage/
+.env
+.env.local
+.env.*.local
+.DS_Store
+.worktrees/
+worktrees/
+*.log
+
+# Build and cache artifacts
+.turbo/
+.vite/
+.cache/
+tmp/
+temp/
+
+# IDE and OS files
+.vscode/
+.idea/
+Thumbs.db
+
+# Test output
+playwright-report/
+test-results/
+
+# Local tooling and personal workspace metadata
+.superpowers/

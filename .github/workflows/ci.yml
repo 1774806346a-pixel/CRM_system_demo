@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+jobs:
+  test:
+    runs-on: self-hosted
+    timeout-minutes: 25
+    env:
+      CI: "true"
+      DATABASE_URL: postgresql://crm:crm@localhost:5432/crm_test?schema=public
+      REDIS_URL: redis://localhost:6379/1
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Enable Corepack
+        run: corepack enable
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Verify local PostgreSQL and Redis are reachable
+        run: node -e "const net=require('node:net');const check=(name,port)=>new Promise((resolve,reject)=>{const socket=net.createConnection({host:'127.0.0.1',port});const timeout=setTimeout(()=>{socket.destroy();reject(new Error(name+' is not reachable at 127.0.0.1:'+port));},5000);socket.once('connect',()=>{clearTimeout(timeout);socket.end();resolve();});socket.once('error',(error)=>{clearTimeout(timeout);reject(new Error(name+' is not reachable at 127.0.0.1:'+port+': '+error.message));});});Promise.all([check('PostgreSQL',5432),check('Redis',6379)]).catch((error)=>{console.error(error.message);console.error('CI requires local/self-hosted PostgreSQL and Redis services. No containers are started here.');process.exit(1);});"
+
+      - name: Lint
+        run: corepack pnpm lint
+
+      - name: Unit
+        run: corepack pnpm test:unit:coverage
+
+      - name: Prepare integration database
+        run: corepack pnpm --filter @crm/api db:migrate
+
+      - name: Integration
+        run: corepack pnpm test:int:coverage
+
+      - name: E2E smoke
+        run: corepack pnpm test:e2e:smoke

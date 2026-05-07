@@ -1,0 +1,25 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "lib": ["ES2022", "DOM"],
+    "strict": true,
+    "esModuleInterop": true,
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true,
+    "forceConsistentCasingInFileNames": true,
+    "skipLibCheck": true,
+    "resolveJsonModule": true,
+    "allowSyntheticDefaultImports": true,
+    "baseUrl": ".",
+    "paths": {
+      "@crm/domain": ["packages/domain/src/index.ts"],
+      "@crm/domain/*": ["packages/domain/src/*"],
+      "@crm/config": ["packages/config/src/index.ts"],
+      "@crm/config/*": ["packages/config/src/*"],
+      "@crm/ui": ["packages/ui/src/index.ts"],
+      "@crm/ui/*": ["packages/ui/src/*"]
+    }
+  }
+}

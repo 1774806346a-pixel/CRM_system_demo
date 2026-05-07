@@ -1,0 +1,31 @@
+{
+  "name": "@crm/web",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "lint": "tsc --noEmit -p tsconfig.json --module ESNext --moduleResolution Bundler",
+    "test": "pnpm test:int && pnpm test:e2e:smoke",
+    "test:unit": "vitest run --passWithNoTests --config vite.config.ts \"src/**/*.unit.{spec,test}.{ts,tsx}\"",
+    "test:unit:coverage": "vitest run --passWithNoTests --config vite.config.ts \"src/**/*.unit.{spec,test}.{ts,tsx}\" --coverage.enabled true",
+    "test:int": "vitest run --config vite.config.ts ./src/App.test.tsx",
+    "test:int:coverage": "vitest run --config vite.config.ts ./src/App.test.tsx --coverage.enabled true",
+    "test:e2e:smoke": "vitest run --config vite.config.ts ./tests/e2e"
+  },
+  "dependencies": {
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.4.1",
+    "@types/react": "^19.1.8",
+    "@types/react-dom": "^19.1.6",
+    "@testing-library/react": "^16.3.0",
+    "@vitejs/plugin-react-swc": "^4.0.0",
+    "jsdom": "^26.1.0",
+    "typescript": "^5.8.0",
+    "vite": "^7.0.0",
+    "vitest": "^3.2.0"
+  }
+}

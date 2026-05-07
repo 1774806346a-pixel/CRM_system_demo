@@ -1,0 +1,41 @@
+{
+  "name": "@crm/api",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": {
+    "dev": "nest start --watch --entryFile apps/api/src/main",
+    "build": "nest build",
+    "lint": "prisma validate --schema prisma/schema.prisma",
+    "test": "pnpm test:unit && pnpm test:int",
+    "test:unit": "vitest run ./test/health.spec.ts ./test/ai-orchestrator.unit.spec.ts ./test/ai-governance.unit.spec.ts ./test/observability.metrics.spec.ts ./test/ai-evidence.store.spec.ts ./test/migration-runner.spec.ts",
+    "test:unit:coverage": "vitest run ./test/health.spec.ts ./test/ai-orchestrator.unit.spec.ts ./test/ai-governance.unit.spec.ts ./test/observability.metrics.spec.ts ./test/ai-evidence.store.spec.ts ./test/migration-runner.spec.ts --coverage.enabled true",
+    "test:int": "vitest run ./test/account-360.int.spec.ts ./test/account-match.int.spec.ts ./test/attribution.int.spec.ts ./test/auth.int.spec.ts ./test/contact-graph.int.spec.ts ./test/iam.int.spec.ts ./test/integration-conflicts.int.spec.ts ./test/integrations.contract.spec.ts ./test/lead.int.spec.ts ./test/lead-persistence.int.spec.ts ./test/lead-scoring.int.spec.ts ./test/migration.int.spec.ts ./test/observability.int.spec.ts ./test/opportunity.int.spec.ts ./test/outreach-nurture.int.spec.ts ./test/roi-metrics.int.spec.ts ./test/routing.int.spec.ts ./test/sql-review.int.spec.ts ./test/tenant-isolation.int.spec.ts ./test/workflow-runtime.int.spec.ts",
+    "test:int:coverage": "vitest run ./test/account-360.int.spec.ts ./test/account-match.int.spec.ts ./test/attribution.int.spec.ts ./test/auth.int.spec.ts ./test/contact-graph.int.spec.ts ./test/iam.int.spec.ts ./test/integration-conflicts.int.spec.ts ./test/integrations.contract.spec.ts ./test/lead.int.spec.ts ./test/lead-persistence.int.spec.ts ./test/lead-scoring.int.spec.ts ./test/migration.int.spec.ts ./test/observability.int.spec.ts ./test/opportunity.int.spec.ts ./test/outreach-nurture.int.spec.ts ./test/roi-metrics.int.spec.ts ./test/routing.int.spec.ts ./test/sql-review.int.spec.ts ./test/tenant-isolation.int.spec.ts ./test/workflow-runtime.int.spec.ts --coverage.enabled true",
+    "prisma:generate": "prisma generate --schema prisma/schema.prisma",
+    "db:migrate": "node ../../scripts/run-db-command.mjs migrate",
+    "db:seed": "tsx prisma/seed.ts",
+    "db:smoke": "node ../../scripts/run-db-command.mjs smoke"
+  },
+  "dependencies": {
+    "@crm/config": "workspace:*",
+    "@nestjs/common": "^11.0.0",
+    "@nestjs/core": "^11.0.0",
+    "@nestjs/platform-express": "^11.0.0",
+    "@prisma/client": "^6.8.2",
+    "class-transformer": "^0.5.1",
+    "class-validator": "^0.14.2",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2"
+  },
+  "devDependencies": {
+    "@nestjs/cli": "^11.0.0",
+    "@nestjs/testing": "^11.0.0",
+    "@types/node": "^24.0.0",
+    "@types/supertest": "^6.0.3",
+    "prisma": "^6.8.2",
+    "supertest": "^7.1.4",
+    "tsx": "^4.20.3",
+    "typescript": "^5.8.0",
+    "vitest": "^3.2.0"
+  }
+}

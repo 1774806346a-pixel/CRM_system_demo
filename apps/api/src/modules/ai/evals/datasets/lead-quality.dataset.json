@@ -1,0 +1,41 @@
+[
+  {
+    "id": "enterprise-it-high-fit",
+    "input": {
+      "industry": "IT Services",
+      "companySize": "enterprise",
+      "techSignals": ["salesforce", "marketo"]
+    },
+    "expectedScore": {
+      "min": 85,
+      "max": 100
+    },
+    "requiredExplanationFactors": ["industry-fit", "enterprise-size", "tech-signal-present"]
+  },
+  {
+    "id": "mid-market-tech-signal",
+    "input": {
+      "industry": "Manufacturing",
+      "companySize": "mid",
+      "techSignals": ["hubspot"]
+    },
+    "expectedScore": {
+      "min": 45,
+      "max": 75
+    },
+    "requiredExplanationFactors": ["tech-signal-present"]
+  },
+  {
+    "id": "small-low-fit-nurture",
+    "input": {
+      "industry": "Retail",
+      "companySize": "small",
+      "techSignals": []
+    },
+    "expectedScore": {
+      "min": 0,
+      "max": 55
+    },
+    "requiredExplanationFactors": []
+  }
+]

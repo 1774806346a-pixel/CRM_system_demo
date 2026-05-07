@@ -1,0 +1,487 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum LeadStatus {
+  NEW
+  VALIDATED
+  MQL
+  ROUTED
+  DISCARDED
+}
+
+enum SqlReviewStatus {
+  PENDING_REVIEW
+  APPROVED
+  REJECTED
+}
+
+enum OpportunityStage {
+  QUALIFIED
+  DISCOVERY
+  PROPOSAL
+  NEGOTIATION
+  WON
+  LOST
+}
+
+enum IcpFit {
+  A
+  B
+  C
+  D
+}
+
+enum AiEvidenceKind {
+  ENRICHMENT
+  SCORING
+}
+
+enum AiHumanConfirmationStatus {
+  PENDING_CONFIRMATION
+  CONFIRMED
+  OVERRIDDEN
+}
+
+model Tenant {
+  id            String   @id
+  name          String
+  phase         String   @default("foundation")
+  isolationMode String   @default("application-filter")
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([phase])
+}
+
+model Account {
+  id                    String        @id @default(cuid())
+  tenantId              String
+  name                  String
+  normalizedName        String
+  normalizedNameHash    String
+  website               String?
+  domain                String?
+  industry              String?
+  region                String?
+  accountTier           String?
+  sourceSystem          String?
+  sourceRecordId        String?
+  createdAt             DateTime      @default(now())
+  updatedAt             DateTime      @updatedAt
+  deletedAt             DateTime?
+  contacts              Contact[]
+  leads                 Lead[]
+  sqlRecords            SqlRecord[]
+  opportunities         Opportunity[]
+
+  @@index([tenantId, name])
+  @@index([tenantId, normalizedName])
+  @@index([tenantId, industry, region])
+  @@unique([tenantId, normalizedNameHash])
+  @@unique([tenantId, domain])
+}
+
+model Contact {
+  id                    String        @id @default(cuid())
+  tenantId              String
+  accountId             String
+  firstName             String?
+  lastName              String?
+  email                 String?
+  phone                 String?
+  emailDomain           String?
+  roleLabel             String?
+  jobTitle              String?
+  sourceSystem          String?
+  sourceRecordId        String?
+  createdAt             DateTime      @default(now())
+  updatedAt             DateTime      @updatedAt
+  deletedAt             DateTime?
+  account               Account       @relation(fields: [accountId], references: [id])
+  leads                 Lead[]
+  sqlRecords            SqlRecord[]
+
+  @@index([tenantId, accountId])
+}
+
+model Lead {
+  id                    String          @id @default(cuid())
+  tenantId              String
+  ownerId               String?
+  ownerTeamId           String?
+  accountId             String?
+  contactId             String?
+  firstName             String?
+  lastName              String?
+  fullName              String?
+  email                 String?
+  phone                 String?
+  emailDomain           String?
+  companyName           String
+  companyNormalizedName String
+  companyNameHash       String
+  sourceFingerprint     String
+  jobTitle              String?
+  sourceChannel         String?
+  sourceCampaign        String?
+  leadScore             Int            @default(0)
+  icpFit                IcpFit?
+  leadStatus            LeadStatus     @default(NEW)
+  sourceSystem          String?
+  sourceRecordId        String?
+  createdAt             DateTime       @default(now())
+  updatedAt             DateTime       @updatedAt
+  deletedAt             DateTime?
+  account               Account?       @relation(fields: [accountId], references: [id])
+  contact               Contact?       @relation(fields: [contactId], references: [id])
+  sqlRecords            SqlRecord[]
+
+  @@index([tenantId, companyName])
+  @@index([tenantId, leadStatus])
+  @@index([tenantId, leadStatus, createdAt])
+  @@index([tenantId, sourceChannel, createdAt])
+  @@index([tenantId, emailDomain])
+  @@index([tenantId, ownerId])
+  @@index([tenantId, ownerTeamId])
+  @@unique([tenantId, sourceFingerprint])
+}
+
+model SqlRecord {
+  id                       String            @id @default(cuid())
+  tenantId                 String
+  leadId                   String
+  accountId                String
+  primaryContactId         String?
+  sqlReviewStatus          SqlReviewStatus   @default(PENDING_REVIEW)
+  rejectionReason          String?
+  needScenario             String
+  keyRoles                 String
+  timeWindow               String
+  constraints              String
+  latestInteractionSummary String
+  submittedBy              String
+  reviewedBy               String?
+  reviewedAt               DateTime?
+  sourceSystem             String?
+  sourceRecordId           String?
+  createdAt                DateTime          @default(now())
+  updatedAt                DateTime          @updatedAt
+  deletedAt                DateTime?
+  lead                     Lead              @relation(fields: [leadId], references: [id])
+  account                  Account           @relation(fields: [accountId], references: [id])
+  primaryContact           Contact?          @relation(fields: [primaryContactId], references: [id])
+  opportunities            Opportunity[]
+
+  @@index([tenantId, sqlReviewStatus])
+  @@index([tenantId, sqlReviewStatus, createdAt])
+  @@index([tenantId, accountId])
+  @@index([tenantId, leadId])
+}
+
+model Opportunity {
+  id                    String             @id @default(cuid())
+  tenantId              String
+  accountId             String
+  sqlId                 String
+  name                  String
+  ownerId               String
+  expectedValue         Decimal?           @db.Decimal(14, 2)
+  expectedCloseDate     DateTime?
+  opportunityStage      OpportunityStage   @default(QUALIFIED)
+  probability           Int                @default(0)
+  sourceSystem          String?
+  sourceRecordId        String?
+  createdAt             DateTime           @default(now())
+  updatedAt             DateTime           @updatedAt
+  deletedAt             DateTime?
+  account               Account            @relation(fields: [accountId], references: [id])
+  sqlRecord             SqlRecord          @relation(fields: [sqlId], references: [id])
+
+  @@index([tenantId, opportunityStage])
+  @@index([tenantId, opportunityStage, expectedCloseDate])
+  @@index([tenantId, accountId])
+  @@index([tenantId, ownerId, opportunityStage])
+  @@index([tenantId, sqlId])
+}
+
+model RoutingRule {
+  id                    String   @id @default(cuid())
+  tenantId              String
+  name                  String
+  priority              Int
+  region                String?
+  industry              String?
+  accountTier           String?
+  workloadBucket        String?
+  queueName             String
+  ownerId               String?
+  isManualOverride      Boolean  @default(false)
+  active                Boolean  @default(true)
+  sourceSystem          String?
+  sourceRecordId        String?
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+  deletedAt             DateTime?
+
+  @@index([tenantId, priority])
+}
+
+model RoutingHit {
+  id                    String   @id @default(cuid())
+  tenantId              String
+  routingRuleId         String
+  leadId                String
+  queueName             String
+  ownerId               String?
+  reason                String?
+  sourceSystem          String?
+  sourceRecordId        String?
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+  deletedAt             DateTime?
+
+  @@index([tenantId, leadId])
+  @@index([tenantId, routingRuleId])
+}
+
+model NurtureSequence {
+  id                    String   @id @default(cuid())
+  tenantId              String
+  name                  String
+  channel               String
+  objective             String?
+  stepCount             Int      @default(0)
+  active                Boolean  @default(true)
+  sourceSystem          String?
+  sourceRecordId        String?
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+  deletedAt             DateTime?
+
+  @@index([tenantId, active])
+}
+
+model NurtureEnrollment {
+  id                    String   @id @default(cuid())
+  tenantId              String
+  nurtureSequenceId     String
+  leadId                String?
+  accountId             String?
+  status                String
+  currentStep           Int      @default(0)
+  enrolledAt            DateTime @default(now())
+  completedAt           DateTime?
+  sourceSystem          String?
+  sourceRecordId        String?
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+  deletedAt             DateTime?
+
+  @@index([tenantId, nurtureSequenceId])
+  @@index([tenantId, leadId])
+}
+
+model OutreachTask {
+  id                    String   @id @default(cuid())
+  tenantId              String
+  leadId                String?
+  accountId             String?
+  sqlId                 String?
+  opportunityId         String?
+  nurtureSequenceId     String?
+  enrollmentId          String?
+  channel               String
+  subject               String?
+  recommendedContent    String?
+  finalContent          String?
+  assignedTo            String
+  dueAt                 DateTime?
+  completedAt           DateTime?
+  status                String
+  sourceSystem          String?
+  sourceRecordId        String?
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+  deletedAt             DateTime?
+
+  @@index([tenantId, status])
+  @@index([tenantId, assignedTo])
+}
+
+model OutreachMessageRevision {
+  id                    String   @id @default(cuid())
+  tenantId              String
+  outreachTaskId        String
+  aiSuggestedContent    String
+  finalSentContent      String
+  editedBy              String
+  reviewedBy            String?
+  reviewedAt            DateTime?
+  sourceSystem          String?
+  sourceRecordId        String?
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+  deletedAt             DateTime?
+
+  @@index([tenantId, outreachTaskId])
+}
+
+model AiDecisionLog {
+  id                    String   @id @default(cuid())
+  tenantId              String
+  leadId                String?
+  accountId             String?
+  sqlId                 String?
+  opportunityId         String?
+  decisionType          String
+  modelVersion          String
+  promptVersion         String
+  inputSummaryHash      String
+  confidence            Float
+  humanConfirmed        Boolean  @default(false)
+  humanConfirmedBy      String?
+  humanConfirmedAt      DateTime?
+  outputSummary         String?
+  latencyMs             Int?
+  sourceSystem          String?
+  sourceRecordId        String?
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+  deletedAt             DateTime?
+
+  @@index([tenantId, decisionType])
+  @@index([tenantId, decisionType, modelVersion, createdAt])
+  @@index([tenantId, modelVersion, humanConfirmed, createdAt])
+  @@index([tenantId, leadId])
+  @@index([tenantId, accountId])
+  @@index([tenantId, sqlId])
+  @@index([tenantId, opportunityId])
+}
+
+model AiEvidence {
+  id                      String                    @id
+  sourceFingerprint       String
+  kind                    AiEvidenceKind
+  payload                 Json
+  provider                String
+  modelVersion            String
+  promptVersion           String?
+  humanConfirmationStatus AiHumanConfirmationStatus
+  createdAt               DateTime                  @default(now())
+
+  @@index([sourceFingerprint, kind, createdAt])
+  @@index([sourceFingerprint, modelVersion, humanConfirmationStatus, createdAt])
+  @@index([modelVersion, humanConfirmationStatus, createdAt])
+  @@index([createdAt])
+}
+
+model AttributionTouch {
+  id                    String   @id @default(cuid())
+  tenantId              String
+  leadId                String?
+  accountId             String?
+  sqlId                 String?
+  opportunityId         String?
+  touchType             String
+  sourceChannel         String
+  sourceCampaign        String?
+  contentAsset          String?
+  touchAt               DateTime
+  weight                Float    @default(1)
+  sourceSystem          String?
+  sourceRecordId        String?
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+  deletedAt             DateTime?
+
+  @@index([tenantId, touchAt])
+  @@index([tenantId, touchAt, sourceChannel])
+  @@index([tenantId, leadId])
+  @@index([tenantId, opportunityId, touchAt])
+  @@index([tenantId, sourceChannel, touchAt])
+}
+
+model AttributionRuleConfig {
+  id                    String   @id @default(cuid())
+  tenantId              String
+  name                  String
+  defaultModel          String
+  attributionWindowDays Int
+  dedupWindowHours      Int
+  anchorStage           String
+  touchPriority         Json
+  dedupeDimensions      Json
+  active                Boolean  @default(true)
+  sourceSystem          String?
+  sourceRecordId        String?
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+  deletedAt             DateTime?
+
+  @@index([tenantId, active])
+}
+
+model FunnelSnapshot {
+  id                    String   @id @default(cuid())
+  tenantId              String
+  snapshotDate          DateTime
+  validLeadCount        Int      @default(0)
+  mqlCount              Int      @default(0)
+  sqlCount              Int      @default(0)
+  opportunityCount      Int      @default(0)
+  winCount              Int      @default(0)
+  attributionModel      String?
+  definitionVersion     String?
+  sourceChannel         String?
+  industry              String?
+  region                String?
+  sourceSystem          String?
+  sourceRecordId        String?
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+  deletedAt             DateTime?
+
+  @@index([tenantId, snapshotDate])
+  @@index([tenantId, snapshotDate, sourceChannel])
+}
+
+model EventCursor {
+  id                    String   @id @default(cuid())
+  tenantId              String
+  streamName            String
+  consumerName          String
+  cursorValue           String
+  lastProcessedAt       DateTime?
+  sourceSystem          String?
+  sourceRecordId        String?
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+  deletedAt             DateTime?
+
+  @@unique([tenantId, streamName, consumerName])
+}
+
+model ReplayJob {
+  id                    String   @id @default(cuid())
+  tenantId              String
+  streamName            String
+  replayFromCursor      String
+  replayToCursor        String?
+  status                String
+  requestedBy           String
+  startedAt             DateTime?
+  completedAt           DateTime?
+  sourceSystem          String?
+  sourceRecordId        String?
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+  deletedAt             DateTime?
+
+  @@index([tenantId, status])
+}
